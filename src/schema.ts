@@ -32,6 +32,25 @@ export const typeDefs = `#graphql
     authors: [Author]
     author(id: ID!): Author
   }
+  type Mutation {
+    addGame(game: AddGameInput!): Game
+    deleteGame(id: ID!): [Game]
+    addAuthor(name: String!, verified: Boolean!): Author
+    updateGame(id: ID!, edits: UpdateGameInput!): Game
+  }
+  # This is not a actual data type, but telling GraphQL that
+  # this is a collection of arguments used in the mutation.
+  # In addAuthor, we do not group the arguments but use several top-level ones.
+  # When mapping to TS types, the implementation does not need wrapping.
+  input AddGameInput {
+    title: String!
+    platform: [String!]!
+  }
+  # The fields below are not required. You may edit the tile and/or platform alone.
+  input UpdateGameInput {
+    title: String
+    platform: [String!]
+  }
 `
 
 // scalar types: int, float, string, boolean, ID (graphQl uses as a key for data objects)

@@ -15,6 +15,30 @@ interface ReviewArgs {
   id: string;
 }
 
+interface AddGameInput {
+  title: string;
+  platform: string[];
+}
+
+interface AddGameArgs {
+  game: AddGameInput;
+}
+
+interface AddAuthorArgs {
+  name: string;
+  verified: boolean;
+}
+
+interface UpdateGameInput {
+  title: string;
+  platform: string[];
+}
+
+interface UpdateGameArgs {
+  id: string;
+  edits: UpdateGameInput;
+}
+
 // The parent types below are DB-shaped.
 interface Game {
   id: string;
@@ -73,6 +97,38 @@ const resolvers = {
       return db.authors.find(author => author.id === parent.author_id);
     },
   },
+  Mutation: {
+    addGame(_: unknown, args: AddGameArgs) {
+      let game = {
+        id: Math.floor(Math.random() * 10000).toString(),
+        ...args.game
+      };
+      db.games.push(game);
+      return game;
+    },
+    deleteGame(_: unknown, args: GameArgs) {
+      db.games = db.games.filter(game => game.id !== args.id)
+      return db.games;
+    },
+    addAuthor(_: unknown, args: AddAuthorArgs) {
+      let author = {
+        id: Math.floor(Math.random() * 10000).toString(),
+        name: args.name,
+        verified: args.verified
+      };
+      db.authors.push(author);
+      return author;
+    },
+    updateGame(_: unknown, args: UpdateGameArgs) {
+      db.games = db.games.map(game => {
+        if (game.id === args.id) {
+          return { ...game, ...args.edits };
+        }
+        return game;
+      });
+      return db.games.find(game => game.id === args.id);
+    }
+  }
 }
 
 // server setup
